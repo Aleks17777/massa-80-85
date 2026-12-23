@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b10"><link rel="manifest" href="manifest.json">
-<title>MASS 80→85 v8.4</title>
+<title>MASS 80→85 v9.1</title>
 <style>
 :root{--bg:#070b10;--panel:#10161e;--panel2:#151d27;--line:#25303d;--text:#f7f9fc;--muted:#8e9aaa;--blue:#0a84ff;--green:#20d46b;--orange:#ff9f0a;--danger:#ff453a}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:linear-gradient(180deg,#090e14 0,#070b10 55%,#090d12 100%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}
@@ -18,6 +18,11 @@ h2{font-size:18px;margin:0 0 12px}select,input{width:100%;padding:12px;border:2p
 .foodrow,.history{padding:11px 0;border-top:1px solid var(--line)}.foodrow:first-child,.history:first-child{border-top:0}.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#eef4fb;color:#0b1118;padding:11px 16px;border-radius:12px;display:none;z-index:50;font-weight:800;white-space:nowrap}
 .next-card{position:relative;overflow:hidden}.next-card:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(10,132,255,.13);right:-55px;top:-65px}.next-label{color:var(--blue);font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:.7px}.next-main{font-size:23px;font-weight:900;margin:6px 0 4px}.next-sub{color:var(--muted);font-size:13px;margin-bottom:14px}.home-kicker{font-size:13px;color:var(--muted);margin-bottom:5px}.goal-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}.goal-target{text-align:right}.goal-target b{font-size:20px}.section-title{font-size:17px;font-weight:900;margin:18px 2px 10px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:420px){.grid3{grid-template-columns:repeat(3,1fr)}.stat{padding:10px 8px}.stat .big{font-size:18px}.inputs,.workout-fields{grid-template-columns:1fr 1fr 1fr}.hero .big{font-size:36px}}
+
+.previous-weight{color:#89c7ff;font-weight:800;font-size:12px;letter-spacing:0;white-space:nowrap}.field-label{letter-spacing:.25px;line-height:16px}.technique-link{display:inline-block;color:#89c7ff;font-size:12px;font-weight:750;text-decoration:underline;text-underline-offset:3px;margin-top:7px;padding:5px 0}.exercise-title .name{overflow-wrap:anywhere}.program-picker{font-size:12px}.slot-active{outline:1px solid var(--blue);color:#9acaff}.date-caption{color:var(--muted);font-size:12px;margin-bottom:10px}.slot-label{flex:1;white-space:nowrap;padding:10px 6px;font-size:12px}.workout-date{color:#aeb9c7;font-size:13px;margin:0 0 8px}.field-label .previous-weight{display:inline}.field-wrap{overflow:hidden}
+@media(max-width:375px){.card{padding:12px}.exercise-head{gap:6px}.mini-timer{min-width:54px}.workout-fields{gap:5px}.field-label{font-size:10px}.previous-weight{font-size:11px}}
+.previous-rir{color:#89c7ff;font-weight:800;font-size:12px;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}.workout-fields{align-items:end}.field-wrap{overflow:visible;min-width:0}
+@media(max-width:375px){.previous-rir{font-size:11px}}
 </style></head>
 <body>
 <header><h1>MASS <span>80 → 85</span></h1><div class="white">Muscle Growth Coach • твой план набора массы</div></header>
@@ -28,16 +33,16 @@ h2{font-size:18px;margin:0 0 12px}select,input{width:100%;padding:12px;border:2p
   <div class="home-kicker">ТВОЙ ПРОГРЕСС</div>
   <div class="goal-row"><div><div class="big" id="cur">80.0 кг</div><div class="muted">текущий вес</div></div><div class="goal-target"><b>85 кг</b><div class="muted">цель</div></div></div>
   <div class="bar"><div class="fill" id="bar"></div></div><p class="white" id="remaining">До цели 5.0 кг</p>
-  <div class="grid3"><div class="stat"><div class="muted">Тренировки</div><div class="big" id="count">0</div><div class="muted">из 36</div></div><div class="stat"><div class="muted">Неделя</div><div class="big" id="homeweek">1</div><div class="muted">из 12</div></div><div class="stat"><div class="muted">Белок</div><div class="big">140–160</div><div class="muted">г/день</div></div></div>
+  <div class="grid3"><div class="stat"><div class="muted">Тренировки</div><div class="big" id="count">0</div><div class="muted">всего пройдено</div></div><div class="stat"><div class="muted">Неделя</div><div class="big" id="homeweek">1</div><div class="muted">по программе</div></div><div class="stat"><div class="muted">Белок</div><div class="big">140–160</div><div class="muted">г/день</div></div></div>
 </div>
 <div class="section-title">Сегодня</div>
-<div class="card next-card"><div class="next-label">Следующая тренировка</div><div class="next-main" id="nexttitle">Неделя 1 · Пн</div><div class="next-sub" id="next">Готов к следующему шагу.</div><button class="primary wide" onclick="openNextWorkout()">Начать тренировку →</button></div>
+<div class="card next-card"><div class="next-label">Следующая тренировка</div><div class="next-main" id="nexttitle">Следующая тренировка</div><div class="next-sub" id="next">Готов к следующему шагу.</div><button class="primary wide" onclick="openNextWorkout()">Начать тренировку →</button></div>
 <div class="section-title">Быстрая запись</div>
 <div class="card"><div class="quick-grid"><input id="qw" type="number" step=".1" placeholder="Вес, кг"><input id="qt" type="number" step=".1" placeholder="Талия, см"></div><br><button class="secondary wide" onclick="quick()">Сохранить измерение</button></div>
 </section>
 
 <section id="gym" class="page">
-<div class="card"><div class="grid3"><select id="week" onchange="renderGym()"></select><select id="day" onchange="renderGym()"><option>Пн</option><option>Ср</option><option>Пт</option></select><button class="secondary" onclick="suggest()">Мой вес</button></div><div class="actions" style="margin-top:8px"><button class="secondary" id="day-pn" onclick="setDay('Пн')">Пн</button><button class="secondary" id="day-sr" onclick="setDay('Ср')">Ср</button><button class="secondary" id="day-pt" onclick="setDay('Пт')">Пт</button></div></div>
+<div class="card"><div class="grid3"><select id="week" aria-label="Неделя программы" onchange="renderGym()"></select><select id="day" aria-label="Тренировка недели" onchange="renderGym()"><option value="Пн">№ 1</option><option value="Ср">№ 2</option><option value="Пт">№ 3</option></select><button class="secondary" onclick="suggest()">Мой вес</button></div><div class="actions" style="margin-top:8px"><button class="secondary" id="day-pn" onclick="setDay('Пн')">№ 1</button><button class="secondary" id="day-sr" onclick="setDay('Ср')">№ 2</button><button class="secondary" id="day-pt" onclick="setDay('Пт')">№ 3</button></div></div>
 <div class="card" id="gymcard"></div>
 
 </section>
@@ -61,38 +66,115 @@ const A=[["Жим ногами",3,"10–12"],["Жим гантелей лёжа"
 const B=[["Гоблет-присед",3,"10–12"],["Жим в тренажёре",3,"10–12"],["Горизонтальная тяга",3,"10–12"],["Сгибание ног",2,"10–12"],["Разведения в стороны",2,"12–15"],["Трицепс",2,"10–12"],["Пресс",2,"12–15"]];
 const MENU={Пн:["Овсянка 80 г + 3 яйца + банан","Рис 100 г + курица 180 г + овощи","Йогурт 200 г + банан + хлеб 60 г","Рис 80 г + говядина 150 г + овощи","Творог/йогурт 200 г + орехи 20 г"],Вт:["3 яйца + хлеб 100 г + авокадо + фрукт","Рис 100 г + нежирная свинина 180 г + овощи","Йогурт 250 г + банан + орехи","Картофель 400 г + рыба 180 г + овощи","Творог/йогурт 200 г"],Ср:["Овсянка 80 г + молоко + яйца + банан","Рис 100 г + рыба 180 г + овощи","Йогурт + банан + хлеб","Макароны 100 г + говядина 180 г + овощи","Творог 200 г"],Чт:["Овсянка 80 г + молоко + 3 яйца","Макароны 100 г + говядина 180 г + овощи","Йогурт + фрукт + орехи","Рис 100 г + рыба 180 г + овощи","Творог 200 г"],Пт:["Овсянка 80 г + 3 яйца + банан","Рис 100 г + курица 180 г + овощи","Банан + йогурт + хлеб","Картофель 400 г + говядина 170 г + овощи","Творог + орехи"],Сб:["Яйца + bánh mì + фрукт","Cơm + мясо + овощи","Йогурт + банан + орехи","Рис + рыба/морепродукты + овощи","Йогурт"],Вс:["Овсянка + яйца + фрукт","Рис + мясо + овощи","Йогурт + банан + орехи","Картофель/рис + рыба + овощи","Творог/йогурт"]};
 let D=JSON.parse(localStorage.getItem("mass85v3")||'{"logs":{},"food":{},"m":[]}');
-D.logs=D.logs||{}; D.food=D.food||{}; D.m=Array.isArray(D.m)?D.m:[]; D.timers=D.timers||{}; D.completed=D.completed||{}; D.unlocked=D.unlocked||{}; D.activeWorkout=D.activeWorkout||null;
-const workoutOrder=[]; for(let ww=1;ww<=12;ww++) for(const dd of ["Пн","Ср","Пт"]) workoutOrder.push(ww+"-"+dd);
-function workoutIndex(k){return workoutOrder.indexOf(k)}
-// One-time migration/repair for legacy backups.
-// A real old workout must contain at least one entered weight/reps/RIR value.
-function workoutHasData(k){
-  const w=D.logs[k]; if(!w||typeof w!=="object") return false;
-  return Object.keys(w).some(i=>/^\d+$/.test(i) && w[i] && Array.isArray(w[i].sets) && w[i].sets.some(s=>s && (String(s.weight||"").trim()||String(s.reps||"").trim()||String(s.rir||"").trim())));
+D.logs=D.logs||{}; D.food=D.food||{}; D.m=Array.isArray(D.m)?D.m:[]; D.timers=D.timers||{}; D.completed=D.completed||{}; D.unlocked=D.unlocked||{}; D.activeWorkout=D.activeWorkout||null; D.workoutDates=D.workoutDates||{};
+// Internal slot keys deliberately remain compatible with all earlier versions.
+// The three slots are program positions, NOT calendar weekdays.
+const SLOTS=["Пн","Ср","Пт"];
+const WEEKDAYS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+function workoutIndex(k){
+  const m=/^([1-9]\d*)-(Пн|Ср|Пт)$/.exec(String(k||""));
+  if(!m)return -1;
+  const n=(Number(m[1])-1)*3+SLOTS.indexOf(m[2]);
+  return Number.isSafeInteger(n)?n:-1;
 }
-function repairLegacyProgress(){
-  // Old versions did not reliably store completed. Recover the contiguous history from workout 1.
-  let boundary=-1;
-  for(let i=0;i<workoutOrder.length;i++){ if(workoutHasData(workoutOrder[i])) boundary=i; else break; }
-  if(boundary>=0){
-    D.completed={};
-    for(let i=0;i<=boundary;i++) D.completed[workoutOrder[i]]=true;
-    D.lastWorkout=workoutOrder[boundary];
-    // Remove accidental entries beyond the first not-yet-done workout; they are not history.
-    Object.keys(D.logs).forEach(k=>{let idx=workoutIndex(k); if(idx>boundary && idx>=0) delete D.logs[k];});
-    Object.keys(D.timers||{}).forEach(k=>{let idx=workoutIndex(k); if(idx>boundary && idx>=0) delete D.timers[k];});
+function workoutKey(i){return Math.floor(i/3)+1+"-"+SLOTS[i%3]}
+function currentKey(){return week.value+"-"+day.value}
+function keyExercises(k){let [w,d]=k.split("-");return type(+w,d)==="A"?A:B}
+function completedKeys(){return Object.keys(D.completed).filter(k=>D.completed[k]&&workoutIndex(k)>=0).sort((a,b)=>workoutIndex(a)-workoutIndex(b))}
+function localDate(dt=new Date()){
+  return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+}
+function parseLocalDate(s){
+  if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;
+  let [y,m,d]=s.split("-").map(Number),dt=new Date(y,m-1,d);
+  return localDate(dt)===s?dt:null;
+}
+function actualWeekday(k){
+  if(D.completed[k]){const dt=parseLocalDate(D.workoutDates[k]);return dt?WEEKDAYS[dt.getDay()]:null;}
+  return k===nextWorkoutKey()?WEEKDAYS[new Date().getDay()]:null;
+}
+function dateLabel(k){
+  const completed=!!D.completed[k],dt=completed?parseLocalDate(D.workoutDates[k]):k===nextWorkoutKey()?new Date():null;
+  if(dt)return WEEKDAYS[dt.getDay()]+" · "+dt.toLocaleDateString("ru-RU");
+  return completed?"Дата не записана (старый план: "+k.split("-")[1]+")":"Дата определится при начале тренировки";
+}
+function syncWorkoutPicker(k=currentKey()){
+  const max=Math.max(1,Math.floor(workoutIndex(nextWorkoutKey())/3)+1,...completedKeys().map(k=>Math.floor(workoutIndex(k)/3)+1));
+  const desired=String(Math.min(max,Math.max(1,+(k.split("-")[0])||1)));
+  if(week.options.length!==max){
+    week.replaceChildren();
+    for(let i=1;i<=max;i++)week.add(new Option("Нед. "+i,String(i)));
   }
+  week.value=desired;
+  const ids=["day-pn","day-sr","day-pt"];
+  SLOTS.forEach((slot,i)=>{
+    const sk=week.value+"-"+slot,weekday=actualWeekday(sk);
+    const label="№ "+(i+1)+(weekday?" · "+weekday:"");
+    day.options[i].textContent=label;
+    const btn=document.getElementById(ids[i]);btn.textContent=label;
+    btn.classList.add("slot-label");
+    btn.classList.toggle("slot-active",day.value===slot);
+    btn.title=dateLabel(sk);
+  });
+}
+function selectWorkout(k){
+  if(workoutIndex(k)<0)return;
+  syncWorkoutPicker(k);week.value=k.split("-")[0];day.value=k.split("-")[1];syncWorkoutPicker(k);
+}
+function hasValue(x){return x!==null&&x!==undefined&&String(x).trim()!==""}
+function escapeHtml(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function workoutHasData(k){
+  const w=D.logs[k];if(!w||typeof w!=="object")return false;
+  return Object.keys(w).some(i=>/^\d+$/.test(i)&&w[i]&&(Array.isArray(w[i].sets)?w[i].sets:[w[i]]).some(s=>s&&[s.weight,s.reps,s.rir].some(hasValue)));
+}
+// Only recover contiguous legacy records when the backup had no completion flags.
+// Never delete logs, even when an older backup has a gap.
+function repairLegacyProgress(){
+  let boundary=-1;
+  for(let i=0;workoutKey(i)!==D.activeWorkout&&workoutHasData(workoutKey(i));i++){
+    D.completed[workoutKey(i)]=true;boundary=i;
+  }
+  if(boundary>=0)D.lastWorkout=workoutKey(boundary);
 }
 if(!D.protectionV2){
-  if(!Object.keys(D.completed||{}).length) repairLegacyProgress();
-  D.protectionV2=true; localStorage.setItem("mass85v3",JSON.stringify(D));
+  if(!Object.keys(D.completed||{}).length)repairLegacyProgress();
+  D.protectionV2=true;localStorage.setItem("mass85v3",JSON.stringify(D));
+}
+
+// Demonstrations: links to external exercise guides, not generated form images.
+const TECHNIQUE={
+  "Жим ногами":"https://www.muscleandstrength.com/exercises/45-degree-leg-press.html",
+  "Жим гантелей лёжа":"https://musclewiki.com/exercise/dumbbell-bench-press",
+  "Тяга верхнего блока":"https://www.muscleandstrength.com/exercises/lat-pull-down.html",
+  "Румынская тяга":"https://musclewiki.com/exercise/barbell-romanian-deadlift",
+  "Жим гантелей сидя":"https://www.muscleandstrength.com/exercises/seated-dumbbell-press.html",
+  "Бицепс":"https://musclewiki.com/exercise/dumbbell-curl",
+  "Пресс":"https://musclewiki.com/exercise/crunches?model=m",
+  "Гоблет-присед":"https://musclewiki.com/exercise/dumbbell-goblet-squat?model=m",
+  "Жим в тренажёре":"https://musclewiki.com/exercise/machine-chest-press?model=f",
+  "Горизонтальная тяга":"https://musclewiki.com/exercise/machine-seated-cable-row?model=m",
+  "Сгибание ног":"https://musclewiki.com/exercise/machine-seated-leg-curl?model=f",
+  "Разведения в стороны":"https://musclewiki.com/exercise/dumbbell-lateral-raise",
+  "Трицепс":"https://www.youtube.com/watch?v=odbyvJm7d8s"
+};
+function previousSets(k,name,history){
+  // Only look backwards at completed workouts. A and B share some
+  // exercises; match by exercise name, never by its index alone.
+  for(const old of history){
+    if(workoutIndex(old)>=workoutIndex(k))continue;
+    const ex=keyExercises(old),i=ex.findIndex(e=>e[0]===name);
+    if(i<0)continue;
+    const sets=normalizedSets(D.logs[old]?.[i],ex[i][1]);
+    if(sets.some(s=>s&&[s.weight,s.reps,s.rir].some(hasValue)))return sets;
+  }
+  return [];
 }
 let timerIntervals={};
 
-for(let i=1;i<=12;i++)week.innerHTML+=`<option>${i}</option>`;
+syncWorkoutPicker("1-Пн");
 function save(){localStorage.setItem("mass85v3",JSON.stringify(D))}
 function setActiveWorkout(k){
-  if(!k||D.completed[k])return;
+  if(!k||D.completed[k]||k!==nextWorkoutKey())return;
   D.activeWorkout=k;
   localStorage.setItem("mass85-active-workout",k);
   save();
@@ -104,7 +186,8 @@ function clearActiveWorkout(k){
 }
 function restoreActiveWorkout(){
   let stored=localStorage.getItem("mass85-active-workout");
-  if(stored && workoutIndex(stored)>=0 && !D.completed[stored]) D.activeWorkout=stored;
+  if(stored===nextWorkoutKey()) D.activeWorkout=stored;
+  if(D.activeWorkout!==nextWorkoutKey())D.activeWorkout=null;
   // Fallback for older builds: if the next workout already has entered data, it is the active workout.
   let nk=nextWorkoutKey();
   if((!D.activeWorkout || D.completed[D.activeWorkout]) && nk && workoutHasData(nk)) D.activeWorkout=nk;
@@ -115,9 +198,9 @@ function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style
 function type(w,d){return w%2?(d=="Ср"?"B":"A"):(d=="Ср"?"A":"B")}
 
 
-function completedCount(){return workoutOrder.filter(k=>D.completed[k]).length}
-function nextWorkoutKey(){let i=workoutOrder.findIndex(k=>!D.completed[k]);return i>=0?workoutOrder[i]:null}
-function canEditWorkout(k){return k===nextWorkoutKey() || !!D.unlocked[k]}
+function completedCount(){return completedKeys().length}
+function nextWorkoutKey(){let i=0;while(D.completed[workoutKey(i)])i++;return workoutKey(i)}
+function canEditWorkout(k){return k===nextWorkoutKey() || (!!D.completed[k]&&!!D.unlocked[k])}
 function toggleUnlock(k){
   if(!D.completed[k])return;
   if(D.unlocked[k]) delete D.unlocked[k]; else D.unlocked[k]=true;
@@ -133,15 +216,15 @@ function latestWorkoutKey(){
   return keys.length?keys[keys.length-1]:null;
 }
 function openLastWorkout(){
-  let k=(D.activeWorkout && !D.completed[D.activeWorkout])?D.activeWorkout:nextWorkoutKey();
+  let k=nextWorkoutKey();
   if(!k) k=latestWorkoutKey();
-  if(k){let p=k.split("-");week.value=p[0];day.value=p.slice(1).join("-");}
+  if(k)selectWorkout(k);
   renderGym();
 }
 function openNextWorkout(){
-  let k=(D.activeWorkout && !D.completed[D.activeWorkout])?D.activeWorkout:nextWorkoutKey();
+  let k=nextWorkoutKey();
   if(k && !D.completed[k])setActiveWorkout(k);
-  if(k){let p=k.split("-");week.value=p[0];day.value=p[1];}
+  if(k)selectWorkout(k);
   document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
   document.getElementById("gym").classList.add("active");
   document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
@@ -163,7 +246,7 @@ function setDay(d){day.value=d;renderGym()}
 function normalizedSets(z,n){
   if(Array.isArray(z?.sets)) return z.sets.slice(0,n).concat(Array(Math.max(0,n-z.sets.length)).fill(0).map(()=>({weight:"",reps:"",rir:""})));
   if(z && (z.weight!==undefined || z.reps!==undefined || z.rir!==undefined))
-    return [{weight:z.weight||"",reps:z.reps||"",rir:z.rir||""}].concat(Array(Math.max(0,n-1)).fill(0).map(()=>({weight:"",reps:"",rir:""})));
+    return [{weight:z.weight??"",reps:z.reps??"",rir:z.rir??""}].concat(Array(Math.max(0,n-1)).fill(0).map(()=>({weight:"",reps:"",rir:""})));
   return Array(n).fill(0).map(()=>({weight:"",reps:"",rir:""}));
 }
 
@@ -186,7 +269,7 @@ function runExerciseTimers(k,i){
 function updateExerciseTimers(k,i){
   let t=timerState(k,i), now=Date.now();
   let s60=Math.max(0,Math.ceil((t.t60-now)/1000)), s120=Math.max(0,Math.ceil((t.t120-now)/1000));
-  let a=document.getElementById("tm60-"+i), b=document.getElementById("tm120-"+i);
+  let a=currentKey()===k?document.getElementById("tm60-"+i):null, b=currentKey()===k?document.getElementById("tm120-"+i):null;
   if(a)a.textContent=String(Math.floor(s60/60)).padStart(2,"0")+":"+String(s60%60).padStart(2,"0");
   if(b)b.textContent=String(Math.floor(s120/60)).padStart(2,"0")+":"+String(s120%60).padStart(2,"0");
   if(s60<=0 && t.t60){t.t60=0;if(navigator.vibrate)navigator.vibrate([180,100,180]);toast("60 сек — "+getExerciseName(i,k));}
@@ -208,36 +291,39 @@ function updateSet(k,i,j,field,value){
   if(!canEditWorkout(k)){toast("Доступна только следующая тренировка");renderGym();return;}
   if(!D.completed[k]) setActiveWorkout(k);
   D.logs[k] ||= {};
-  let ex=type(+week.value,day.value)=="A"?A:B;
+  let ex=keyExercises(k);
   D.logs[k][i] ||= {};
   D.logs[k][i].sets=normalizedSets(D.logs[k][i],ex[i][1]);
-  let oldValue=D.logs[k][i].sets[j][field]||"";
+  let oldValue=D.logs[k][i].sets[j][field]??"";
   D.logs[k][i].sets[j][field]=value;
   save();
-  if(field=="weight" && !oldValue && value)startExerciseTimers(k,i);
+  if(field=="weight" && !hasValue(oldValue) && hasValue(value))startExerciseTimers(k,i);
 }
 
 function renderGym(){
+  syncWorkoutPicker();
+  let history=completedKeys().reverse();
   let w=+week.value,d=day.value,t=type(w,d),ex=t=="A"?A:B,k=w+"-"+d,s=D.logs[k]||{};
   let editable=canEditWorkout(k), completed=!!D.completed[k], nextKey=nextWorkoutKey();
   let status=completed?(editable?"Завершена • редактирование открыто":"Завершена • только просмотр"):(k===nextKey?"Следующая тренировка • ввод доступен":"Будущая тренировка • поля заблокированы");
-  gymcard.innerHTML=`<h2>Неделя ${w} • ${d} <span class="tag">${t}</span></h2><div class="meta" style="margin-bottom:10px">${status}</div>`+
+  gymcard.innerHTML=`<h2>Тренировка № ${workoutIndex(k)+1} <span class="tag">${t}</span></h2><div id="gymdate" class="workout-date">Неделя ${w} · ${dateLabel(k)}</div><div class="meta" style="margin-bottom:10px">${status}</div><div class="date-caption">Вес и RIR в голубых скобках — последнее занятие с этим упражнением.</div>`+
   ex.map((e,i)=>{
-    let z=s[i]||{},sets=normalizedSets(z,e[1]),ts=timerState(k,i);
+    let z=s[i]||{},sets=normalizedSets(z,e[1]),ts=D.timers[k]?.[i]||{};
+    let prev=previousSets(k,e[0],history);
     let r60=ts.t60?Math.max(0,Math.ceil((ts.t60-Date.now())/1000)):0;
     let r120=ts.t120?Math.max(0,Math.ceil((ts.t120-Date.now())/1000)):0;
     let dis=editable?"":" disabled";
     return `<div class="exercise"><div class="exercise-head">
-      <div class="exercise-title"><div class="name">${e[0]}</div><div class="meta">${e[1]} подхода • ${e[2]} повторений</div></div>
+      <div class="exercise-title"><div class="name">${e[0]}</div><div class="meta">${e[1]} подхода • ${e[2]} повторений</div><a class="technique-link" href="${TECHNIQUE[e[0]]}" target="_blank" rel="noopener noreferrer">▶ Техника упражнения</a></div>
       <div class="exercise-timers">
         <div class="mini-timer ${r60>0?"timer-running":""}"><div class="secs" id="tm60-${i}">${String(Math.floor(r60/60)).padStart(2,"0")}:${String(r60%60).padStart(2,"0")}</div><div class="label">60 сек</div><div class="timer-buttons"><button class="secondary" ${editable?"":"disabled"} onclick="resetOneTimer('${k}',${i},60)">60</button></div></div>
         <div class="mini-timer ${r120>0?"timer-running":""}"><div class="secs" id="tm120-${i}">${String(Math.floor(r120/60)).padStart(2,"0")}:${String(r120%60).padStart(2,"0")}</div><div class="label">120 сек</div><div class="timer-buttons"><button class="secondary" ${editable?"":"disabled"} onclick="resetOneTimer('${k}',${i},120)">120</button></div></div>
       </div></div>`+
-      sets.map((set,j)=>`<div style="margin-top:10px"><div class="meta">Подход ${j+1}</div><div class="workout-fields"><label class="field-wrap"><span class="field-label">ВЕС, КГ</span><input class="workout-input" id="w${i}_${j}" type="number" inputmode="decimal" step=".5" placeholder="—" value="${set.weight||''}"${dis} oninput="updateSet('${k}',${i},${j},'weight',this.value)" onchange="updateSet('${k}',${i},${j},'weight',this.value)"></label><label class="field-wrap"><span class="field-label">ПОВТ.</span><input class="workout-input" id="r${i}_${j}" type="number" inputmode="numeric" placeholder="—" value="${set.reps||''}"${dis} oninput="updateSet('${k}',${i},${j},'reps',this.value)" onchange="updateSet('${k}',${i},${j},'reps',this.value)"></label><label class="field-wrap"><span class="field-label">RIR</span><input class="workout-input" id="q${i}_${j}" type="text" inputmode="text" placeholder="—" value="${set.rir||''}"${dis} oninput="updateSet('${k}',${i},${j},'rir',this.value)" onchange="updateSet('${k}',${i},${j},'rir',this.value)"></label></div></div>`).join("")+
+      sets.map((set,j)=>`<div style="margin-top:10px"><div class="meta">Подход ${j+1}</div><div class="workout-fields"><label class="field-wrap"><span class="field-label">ВЕС, КГ${hasValue(prev[j]?.weight)?'<span class="previous-weight"> ('+escapeHtml(prev[j].weight)+')</span>':""}</span><input class="workout-input" id="w${i}_${j}" type="number" inputmode="decimal" step=".5" placeholder="—" value="${escapeHtml(set.weight)}"${dis} oninput="updateSet('${k}',${i},${j},'weight',this.value)" onchange="updateSet('${k}',${i},${j},'weight',this.value)"></label><label class="field-wrap"><span class="field-label">ПОВТ.</span><input class="workout-input" id="r${i}_${j}" type="number" inputmode="numeric" placeholder="—" value="${escapeHtml(set.reps)}"${dis} oninput="updateSet('${k}',${i},${j},'reps',this.value)" onchange="updateSet('${k}',${i},${j},'reps',this.value)"></label><label class="field-wrap"><span class="field-label">RIR${hasValue(prev[j]?.rir)?'<span class="previous-rir"> ('+escapeHtml(prev[j].rir)+')</span>':""}</span><input class="workout-input" id="q${i}_${j}" type="text" inputmode="text" placeholder="—" value="${escapeHtml(set.rir)}"${dis} oninput="updateSet('${k}',${i},${j},'rir',this.value)" onchange="updateSet('${k}',${i},${j},'rir',this.value)"></label></div></div>`).join("")+
       `</div>`;
   }).join("")+
   (completed?`<button class="secondary" onclick="toggleUnlock('${k}')">${editable?"🔒 Заблокировать изменения":"✏️ Исправить прошлую тренировку"}</button>`:(k===nextKey?`<button class="primary" onclick="saveGym('${k}')">✓ Завершить тренировку</button>`:`<button class="secondary" disabled>🔒 Сначала заверши предыдущую тренировку</button>`));
-  ex.forEach((e,i)=>{let ts=timerState(k,i);if(ts.t60||ts.t120)runExerciseTimers(k,i);});
+  ex.forEach((e,i)=>{let ts=D.timers[k]?.[i];if(ts&&(ts.t60||ts.t120))runExerciseTimers(k,i);});
 }
 
 function saveGym(k){
@@ -253,6 +339,7 @@ function saveGym(k){
       D.logs[k][i].sets[j].rir=document.getElementById(`q${i}_${j}`).value;
     }
   });
+  if(!D.completed[k])D.workoutDates[k]=localDate();
   D.completed[k]=true; delete D.unlocked[k]; D.lastWorkout=k; if(D.activeWorkout===k)D.activeWorkout=null; localStorage.removeItem("mass85-active-workout"); save();toast("Тренировка завершена");renderHome();renderGym();
 }
 
@@ -268,22 +355,24 @@ function renderHome(){
   bar.style.width=Math.max(0,Math.min(100,(w-80)/5*100))+"%";
   remaining.textContent=w>=85?"🎯 Цель 85 кг достигнута!":"До цели "+Math.max(0,85-w).toFixed(1)+" кг";
   let cc=completedCount(); count.textContent=cc;
-  let nk=(D.activeWorkout && !D.completed[D.activeWorkout])?D.activeWorkout:nextWorkoutKey();
+  let nk=nextWorkoutKey();
   let btn=document.querySelector(".next-card .primary");
-  if(nk){let p=nk.split("-"); homeweek.textContent=p[0]; nexttitle.textContent=`Неделя ${p[0]} · ${p[1]}`; next.textContent=D.activeWorkout===nk?`Тренировка ${type(+p[0],p[1])} • продолжаем с места остановки`:`Тренировка ${type(+p[0],p[1])} • следующая по программе`; if(btn)btn.textContent=D.activeWorkout===nk?"Продолжить тренировку →":"Начать тренировку →";}
-  else {homeweek.textContent="12"; nexttitle.textContent="Программа завершена"; next.textContent="Все 36 тренировок выполнены 🎯";}
+  if(nk){let p=nk.split("-");homeweek.textContent=p[0];nexttitle.textContent=`Тренировка № ${workoutIndex(nk)+1} · ${actualWeekday(nk)||WEEKDAYS[new Date().getDay()]}`;next.textContent=`Неделя ${p[0]} • программа ${type(+p[0],p[1])} • ${D.activeWorkout===nk?"продолжаем с места остановки":new Date().toLocaleDateString("ru-RU")}`;if(btn)btn.textContent=D.activeWorkout===nk?"Продолжить тренировку →":"Начать тренировку →";}
+
 }
 function backup(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="mass85-backup.json";a.click()}
-function importBackup(input){let f=input.files&&input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||typeof x!=="object"||typeof x.logs!=="object")throw new Error("bad");if(!confirm("Заменить текущие данные данными из резервной копии?")){input.value="";return}D={...x,logs:x.logs||{},food:x.food||{},m:Array.isArray(x.m)?x.m:[],timers:x.timers||{},lastWorkout:x.lastWorkout||null,activeWorkout:x.activeWorkout||null,completed:x.completed||{},unlocked:{}}; if(!Object.keys(D.completed||{}).length) repairLegacyProgress(); D.protectionV1=true; D.protectionV2=true; if(D.activeWorkout&&!D.completed[D.activeWorkout])localStorage.setItem("mass85-active-workout",D.activeWorkout);else localStorage.removeItem("mass85-active-workout"); save();restoreActiveWorkout();renderHome();openLastWorkout();renderFood();renderHist();Object.keys(D.timers).forEach(k=>Object.keys(D.timers[k]||{}).forEach(i=>{let t=D.timers[k][i];if(t&&(t.t60||t.t120))runExerciseTimers(k,i)}));toast("Данные восстановлены")}catch(e){toast("Не удалось импортировать резервную копию") }input.value=""};r.readAsText(f)}
-function resetAll(){if(confirm("Удалить все записи?")){Object.values(timerIntervals).forEach(clearInterval);timerIntervals={};D={logs:{},food:{},m:[],timers:{},lastWorkout:null,activeWorkout:null,completed:{},unlocked:{},protectionV1:true};localStorage.removeItem("mass85-active-workout");save();renderHome();renderHist();openLastWorkout();toast("Данные сброшены")}}
+function importBackup(input){let f=input.files&&input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||typeof x!=="object"||typeof x.logs!=="object")throw new Error("bad");if(!confirm("Заменить текущие данные данными из резервной копии?")){input.value="";return}Object.values(timerIntervals).forEach(clearInterval);timerIntervals={};D={...x,logs:x.logs||{},food:x.food||{},m:Array.isArray(x.m)?x.m:[],timers:x.timers||{},lastWorkout:x.lastWorkout||null,activeWorkout:x.activeWorkout||null,completed:x.completed||{},unlocked:{},workoutDates:x.workoutDates||{}}; if(!x.protectionV2&&!Object.keys(D.completed||{}).length) repairLegacyProgress(); D.protectionV1=true; D.protectionV2=true; if(D.activeWorkout&&!D.completed[D.activeWorkout])localStorage.setItem("mass85-active-workout",D.activeWorkout);else localStorage.removeItem("mass85-active-workout"); save();restoreActiveWorkout();renderHome();openLastWorkout();renderFood();renderHist();Object.keys(D.timers).forEach(k=>Object.keys(D.timers[k]||{}).forEach(i=>{let t=D.timers[k][i];if(t&&(t.t60||t.t120))runExerciseTimers(k,i)}));toast("Данные восстановлены")}catch(e){toast("Не удалось импортировать резервную копию") }input.value=""};r.readAsText(f)}
+function resetAll(){if(confirm("Удалить все записи?")){Object.values(timerIntervals).forEach(clearInterval);timerIntervals={};D={logs:{},food:{},m:[],timers:{},lastWorkout:null,activeWorkout:null,completed:{},unlocked:{},workoutDates:{},protectionV1:true,protectionV2:true};localStorage.removeItem("mass85-active-workout");save();renderHome();renderHist();openLastWorkout();toast("Данные сброшены")}}
 function flushVisibleWorkout(){
   // iOS can close a standalone PWA while a number field is still focused. Copy visible values to storage first.
   let gym=document.getElementById("gym");
   if(!gym || !gym.classList.contains("active")) { save(); return; }
   let k=week.value+"-"+day.value;
-  if(!canEditWorkout(k) || D.completed[k]) { save(); return; }
+  if(!canEditWorkout(k)) { save(); return; }
+  // Avoid converting a merely viewed empty workout into an active one.
+  if(!workoutHasData(k)&&!Array.from(gymcard.querySelectorAll(".workout-input")).some(el=>hasValue(el.value))){save();return;}
   setActiveWorkout(k);
-  let ex=type(+week.value,day.value)=="A"?A:B;
+  let ex=keyExercises(k);
   D.logs[k] ||= {};
   ex.forEach((e,i)=>{
     D.logs[k][i] ||= {};
@@ -299,7 +388,17 @@ function flushVisibleWorkout(){
 }
 window.addEventListener("pagehide",flushVisibleWorkout);
 window.addEventListener("beforeunload",flushVisibleWorkout);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushVisibleWorkout();});
+function refreshCalendar(){
+  syncWorkoutPicker();
+  const label=document.getElementById("gymdate"),k=currentKey();
+  if(label)label.textContent="Неделя "+week.value+" · "+dateLabel(k);
+  renderHome();
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushVisibleWorkout();else refreshCalendar();});
+window.addEventListener("focus",refreshCalendar);
+window.addEventListener("pageshow",refreshCalendar);
+let lastCalendarDay=localDate();
+setInterval(()=>{if(localDate()!==lastCalendarDay){lastCalendarDay=localDate();refreshCalendar();}},15000);
 restoreActiveWorkout();
 renderHome();openLastWorkout();renderFood();renderHist();
 Object.keys(D.timers).forEach(k=>Object.keys(D.timers[k]||{}).forEach(i=>{let t=D.timers[k][i];if(t&&(t.t60||t.t120))runExerciseTimers(k,i)}));
