@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b10"><link rel="manifest" href="manifest.json">
-<title>MASS 80→85 v9.2</title>
+<title>MASS 80→85 v9.3</title>
 <style>
 :root{--bg:#070b10;--panel:#10161e;--panel2:#151d27;--line:#25303d;--text:#f7f9fc;--muted:#8e9aaa;--blue:#0a84ff;--green:#20d46b;--orange:#ff9f0a;--danger:#ff453a}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:linear-gradient(180deg,#090e14 0,#070b10 55%,#090d12 100%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}
@@ -195,25 +195,13 @@ let timerIntervals={};
 
 syncWorkoutPicker("1-Пн");
 function save(){localStorage.setItem("mass85v3",JSON.stringify(D))}
-function setActiveWorkout(k){
-  if(!k||D.completed[k]||k!==nextWorkoutKey())return;
-  D.activeWorkout=k;
-  localStorage.setItem("mass85-active-workout",k);
-  save();
-}
-function clearActiveWorkout(k){
-  if(!k||D.activeWorkout===k)D.activeWorkout=null;
-  localStorage.removeItem("mass85-active-workout");
-  save();
-}
+// A workout is active only if the next unfinished session contains recorded input.
+// Ignore old "opened" flags so updating the app repairs false in-progress statuses.
 function restoreActiveWorkout(){
-  let stored=localStorage.getItem("mass85-active-workout");
-  if(stored===nextWorkoutKey()) D.activeWorkout=stored;
-  if(D.activeWorkout!==nextWorkoutKey())D.activeWorkout=null;
-  // Fallback for older builds: if the next workout already has entered data, it is the active workout.
-  let nk=nextWorkoutKey();
-  if((!D.activeWorkout || D.completed[D.activeWorkout]) && nk && workoutHasData(nk)) D.activeWorkout=nk;
-  if(D.activeWorkout && !D.completed[D.activeWorkout]) localStorage.setItem("mass85-active-workout",D.activeWorkout);
+  const nk=nextWorkoutKey();
+  D.activeWorkout=workoutHasData(nk)?nk:null;
+  if(D.activeWorkout)localStorage.setItem("mass85-active-workout",D.activeWorkout);
+  else localStorage.removeItem("mass85-active-workout");
   save();
 }
 function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",1300)}
@@ -251,11 +239,7 @@ function showWorkout(k){
   document.getElementById("n-gym").classList.add("active");
   renderGym();
 }
-function openNextWorkout(){
-  let k=nextWorkoutKey();
-  if(k&&!D.completed[k])setActiveWorkout(k);
-  showWorkout(k);
-}
+function openNextWorkout(){showWorkout(nextWorkoutKey());}
 function openFollowingWorkout(){showWorkout(nextWorkoutKey());}
 function homeWorkoutAction(){
   const today=completedTodayKey();
@@ -319,14 +303,13 @@ function resetOneTimer(k,i,sec){
 
 function updateSet(k,i,j,field,value){
   if(!canEditWorkout(k)){toast("Доступна только следующая тренировка");renderGym();return;}
-  if(!D.completed[k]) setActiveWorkout(k);
   D.logs[k] ||= {};
   let ex=keyExercises(k);
   D.logs[k][i] ||= {};
   D.logs[k][i].sets=normalizedSets(D.logs[k][i],ex[i][1]);
   let oldValue=D.logs[k][i].sets[j][field]??"";
   D.logs[k][i].sets[j][field]=value;
-  save();
+  restoreActiveWorkout();
   if(field=="weight" && !hasValue(oldValue) && hasValue(value))startExerciseTimers(k,i);
 }
 
@@ -370,7 +353,7 @@ function saveGym(k){
     }
   });
   if(!D.completed[k])D.workoutDates[k]=localDate();
-  D.completed[k]=true; delete D.unlocked[k]; D.lastWorkout=k; if(D.activeWorkout===k)D.activeWorkout=null; localStorage.removeItem("mass85-active-workout"); save();toast("Тренировка завершена");renderHome();renderGym();
+  D.completed[k]=true; delete D.unlocked[k]; D.lastWorkout=k; restoreActiveWorkout();toast("Тренировка завершена");renderHome();renderGym();
 }
 
 function suggest(){let w=+week.value,d=day.value,k=w+"-"+d,s=D.logs[k];if(!s){toast("Сначала введи стартовый вес");return}toast("Используй последний записанный вес; при верхней границе повторов прибавь минимальный шаг")}
@@ -385,7 +368,7 @@ function renderHome(){
   bar.style.width=Math.max(0,Math.min(100,(w-80)/5*100))+"%";
   remaining.textContent=w>=85?"🎯 Цель 85 кг достигнута!":"До цели "+Math.max(0,85-w).toFixed(1)+" кг";
   let cc=completedCount(); count.textContent=cc;
-  const nk=nextWorkoutKey(),today=completedTodayKey(),p=nk.split("-");
+  const nk=nextWorkoutKey(),today=completedTodayKey(),p=nk.split("-"),inProgress=workoutHasData(nk);
   const btn=document.getElementById("homeWorkoutButton"),following=document.getElementById("followingWorkoutButton"),label=document.getElementById("nextlabel");
   homeweek.textContent=p[0];
   label.classList.toggle("done",!!today);
@@ -393,14 +376,14 @@ function renderHome(){
   if(today){
     label.textContent="Сегодня • выполнено";
     nexttitle.textContent=`Тренировка № ${workoutIndex(today)+1} завершена`;
-    next.textContent=`Следующая: № ${workoutIndex(nk)+1} • программа ${type(+p[0],p[1])}${D.activeWorkout===nk?" • в процессе":""}`;
+    next.textContent=`Следующая: № ${workoutIndex(nk)+1} • программа ${type(+p[0],p[1])}${inProgress?" • в процессе":""}`;
     btn.textContent="Посмотреть выполненную тренировку →";
-    following.textContent=D.activeWorkout===nk?"Продолжить следующую тренировку":"Открыть следующую тренировку";
+    following.textContent=inProgress?"Продолжить следующую тренировку":"Открыть следующую тренировку";
   }else{
     label.textContent="Следующая тренировка";
     nexttitle.textContent=`Тренировка № ${workoutIndex(nk)+1} · ${actualWeekday(nk)}`;
-    next.textContent=`Неделя ${p[0]} • программа ${type(+p[0],p[1])} • ${D.activeWorkout===nk?"продолжаем с места остановки":new Date().toLocaleDateString("ru-RU")}`;
-    btn.textContent=D.activeWorkout===nk?"Продолжить тренировку →":"Начать тренировку →";
+    next.textContent=`Неделя ${p[0]} • программа ${type(+p[0],p[1])} • ${inProgress?"продолжаем с места остановки":new Date().toLocaleDateString("ru-RU")}`;
+    btn.textContent=inProgress?"Продолжить тренировку →":"Начать тренировку →";
   }
   const missing=missingLatestDateKey(),dateCard=document.getElementById("legacyDateCard"),dateInput=document.getElementById("legacyDate");
   dateCard.hidden=!missing;
@@ -421,8 +404,7 @@ function flushVisibleWorkout(){
   let k=week.value+"-"+day.value;
   if(!canEditWorkout(k)) { save(); return; }
   // Avoid converting a merely viewed empty workout into an active one.
-  if(!workoutHasData(k)&&!Array.from(gymcard.querySelectorAll(".workout-input")).some(el=>hasValue(el.value))){save();return;}
-  setActiveWorkout(k);
+  if(!workoutHasData(k)&&!Array.from(gymcard.querySelectorAll(".workout-input")).some(el=>hasValue(el.value))){restoreActiveWorkout();return;}
   let ex=keyExercises(k);
   D.logs[k] ||= {};
   ex.forEach((e,i)=>{
@@ -435,7 +417,7 @@ function flushVisibleWorkout(){
       if(qi)D.logs[k][i].sets[j].rir=qi.value;
     }
   });
-  save();
+  restoreActiveWorkout();
 }
 window.addEventListener("pagehide",flushVisibleWorkout);
 window.addEventListener("beforeunload",flushVisibleWorkout);
