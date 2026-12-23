@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b10"><link rel="manifest" href="manifest.json">
-<title>MASS 80→85 v9.1</title>
+<title>MASS 80→85 v9.2</title>
 <style>
 :root{--bg:#070b10;--panel:#10161e;--panel2:#151d27;--line:#25303d;--text:#f7f9fc;--muted:#8e9aaa;--blue:#0a84ff;--green:#20d46b;--orange:#ff9f0a;--danger:#ff453a}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:linear-gradient(180deg,#090e14 0,#070b10 55%,#090d12 100%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}
@@ -23,6 +23,7 @@ h2{font-size:18px;margin:0 0 12px}select,input{width:100%;padding:12px;border:2p
 @media(max-width:375px){.card{padding:12px}.exercise-head{gap:6px}.mini-timer{min-width:54px}.workout-fields{gap:5px}.field-label{font-size:10px}.previous-weight{font-size:11px}}
 .previous-rir{color:#89c7ff;font-weight:800;font-size:12px;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}.workout-fields{align-items:end}.field-wrap{overflow:visible;min-width:0}
 @media(max-width:375px){.previous-rir{font-size:11px}}
+.next-label.done{color:var(--green)}.date-editor{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.date-editor label{display:block;color:#aeb9c7;font-size:12px;font-weight:700;margin-bottom:6px}.date-editor-row{display:flex;gap:8px;align-items:center}.date-editor-row input{min-width:0;flex:1;color-scheme:dark;font-size:16px}.date-editor-row button{flex-shrink:0}.next-card button{position:relative;z-index:1}[hidden]{display:none!important}
 </style></head>
 <body>
 <header><h1>MASS <span>80 → 85</span></h1><div class="white">Muscle Growth Coach • твой план набора массы</div></header>
@@ -36,7 +37,8 @@ h2{font-size:18px;margin:0 0 12px}select,input{width:100%;padding:12px;border:2p
   <div class="grid3"><div class="stat"><div class="muted">Тренировки</div><div class="big" id="count">0</div><div class="muted">всего пройдено</div></div><div class="stat"><div class="muted">Неделя</div><div class="big" id="homeweek">1</div><div class="muted">по программе</div></div><div class="stat"><div class="muted">Белок</div><div class="big">140–160</div><div class="muted">г/день</div></div></div>
 </div>
 <div class="section-title">Сегодня</div>
-<div class="card next-card"><div class="next-label">Следующая тренировка</div><div class="next-main" id="nexttitle">Следующая тренировка</div><div class="next-sub" id="next">Готов к следующему шагу.</div><button class="primary wide" onclick="openNextWorkout()">Начать тренировку →</button></div>
+<div class="card next-card"><div class="next-label" id="nextlabel">Следующая тренировка</div><div class="next-main" id="nexttitle">Следующая тренировка</div><div class="next-sub" id="next">Готов к следующему шагу.</div><button class="primary wide" id="homeWorkoutButton" onclick="homeWorkoutAction()">Начать тренировку →</button><button class="secondary wide" id="followingWorkoutButton" style="margin-top:8px" hidden onclick="openFollowingWorkout()">Открыть следующую тренировку</button></div>
+<div class="card" id="legacyDateCard" hidden><h2 id="legacyDateTitle"></h2><p class="white">В старой версии дата не сохранялась. Укажи фактический день занятия.</p><button class="secondary wide" onclick="recordLastDateToday()">Выполнена сегодня</button><div class="date-editor"><label for="legacyDate">Или выбрать другую дату</label><div class="date-editor-row"><input type="date" id="legacyDate"><button class="primary" onclick="recordLastDate()">Сохранить</button></div></div></div>
 <div class="section-title">Быстрая запись</div>
 <div class="card"><div class="quick-grid"><input id="qw" type="number" step=".1" placeholder="Вес, кг"><input id="qt" type="number" step=".1" placeholder="Талия, см"></div><br><button class="secondary wide" onclick="quick()">Сохранить измерение</button></div>
 </section>
@@ -89,15 +91,35 @@ function parseLocalDate(s){
   let [y,m,d]=s.split("-").map(Number),dt=new Date(y,m-1,d);
   return localDate(dt)===s?dt:null;
 }
+function latestCompletedKey(){return completedKeys().at(-1)||null}
+function completedTodayKey(){
+  const today=localDate();
+  return completedKeys().reverse().find(k=>D.workoutDates[k]===today)||null;
+}
 function actualWeekday(k){
   if(D.completed[k]){const dt=parseLocalDate(D.workoutDates[k]);return dt?WEEKDAYS[dt.getDay()]:null;}
-  return k===nextWorkoutKey()?WEEKDAYS[new Date().getDay()]:null;
+  return k===nextWorkoutKey()&&!completedTodayKey()?WEEKDAYS[new Date().getDay()]:null;
 }
 function dateLabel(k){
-  const completed=!!D.completed[k],dt=completed?parseLocalDate(D.workoutDates[k]):k===nextWorkoutKey()?new Date():null;
+  const completed=!!D.completed[k],dt=completed?parseLocalDate(D.workoutDates[k]):k===nextWorkoutKey()&&!completedTodayKey()?new Date():null;
   if(dt)return WEEKDAYS[dt.getDay()]+" · "+dt.toLocaleDateString("ru-RU");
-  return completed?"Дата не записана (старый план: "+k.split("-")[1]+")":"Дата определится при начале тренировки";
+  if(completed)return "Дата не записана (старый план: "+k.split("-")[1]+")";
+  return k===nextWorkoutKey()&&completedTodayKey()?"Без даты · сегодня тренировку уже выполнил":"Дата определится при начале тренировки";
 }
+function setCompletedDate(k,value){
+  if(!D.completed[k]||workoutIndex(k)<0)return false;
+  if(!parseLocalDate(value)||value>localDate()){toast("Выбери прошедшую или сегодняшнюю дату");return false;}
+  D.workoutDates[k]=value;
+  save();refreshCalendar();toast("Дата тренировки сохранена");return true;
+}
+function missingLatestDateKey(){
+  const k=latestCompletedKey();
+  return k&&!parseLocalDate(D.workoutDates[k])?k:null;
+}
+function recordLastDateToday(){const k=missingLatestDateKey();if(k)setCompletedDate(k,localDate());}
+function recordLastDate(){const k=missingLatestDateKey();if(k)setCompletedDate(k,document.getElementById("legacyDate").value);}
+function recordGymDate(k){setCompletedDate(k,document.getElementById("gymDateInput").value);}
+let lastMissingDateKey=null;
 function syncWorkoutPicker(k=currentKey()){
   const max=Math.max(1,Math.floor(workoutIndex(nextWorkoutKey())/3)+1,...completedKeys().map(k=>Math.floor(workoutIndex(k)/3)+1));
   const desired=String(Math.min(max,Math.max(1,+(k.split("-")[0])||1)));
@@ -221,15 +243,23 @@ function openLastWorkout(){
   if(k)selectWorkout(k);
   renderGym();
 }
-function openNextWorkout(){
-  let k=nextWorkoutKey();
-  if(k && !D.completed[k])setActiveWorkout(k);
+function showWorkout(k){
   if(k)selectWorkout(k);
   document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
   document.getElementById("gym").classList.add("active");
   document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById("n-gym").classList.add("active");
   renderGym();
+}
+function openNextWorkout(){
+  let k=nextWorkoutKey();
+  if(k&&!D.completed[k])setActiveWorkout(k);
+  showWorkout(k);
+}
+function openFollowingWorkout(){showWorkout(nextWorkoutKey());}
+function homeWorkoutAction(){
+  const today=completedTodayKey();
+  if(today)showWorkout(today);else openNextWorkout();
 }
 function go(id){
   document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
@@ -306,7 +336,7 @@ function renderGym(){
   let w=+week.value,d=day.value,t=type(w,d),ex=t=="A"?A:B,k=w+"-"+d,s=D.logs[k]||{};
   let editable=canEditWorkout(k), completed=!!D.completed[k], nextKey=nextWorkoutKey();
   let status=completed?(editable?"Завершена • редактирование открыто":"Завершена • только просмотр"):(k===nextKey?"Следующая тренировка • ввод доступен":"Будущая тренировка • поля заблокированы");
-  gymcard.innerHTML=`<h2>Тренировка № ${workoutIndex(k)+1} <span class="tag">${t}</span></h2><div id="gymdate" class="workout-date">Неделя ${w} · ${dateLabel(k)}</div><div class="meta" style="margin-bottom:10px">${status}</div><div class="date-caption">Вес и RIR в голубых скобках — последнее занятие с этим упражнением.</div>`+
+  gymcard.innerHTML=`<h2>Тренировка № ${workoutIndex(k)+1} <span class="tag">${t}</span></h2><div id="gymdate" class="workout-date">Неделя ${w} · ${dateLabel(k)}</div><div class="meta" style="margin-bottom:10px">${status}</div>${completed?`<div class="date-editor" style="margin-bottom:12px"><label for="gymDateInput">Фактическая дата тренировки</label><div class="date-editor-row"><input id="gymDateInput" type="date" max="${localDate()}" value="${parseLocalDate(D.workoutDates[k])?D.workoutDates[k]:""}"><button class="secondary" onclick="recordGymDate('${k}')">Сохранить</button></div></div>`:""}<div class="date-caption">Вес и RIR в голубых скобках — последнее занятие с этим упражнением.</div>`+
   ex.map((e,i)=>{
     let z=s[i]||{},sets=normalizedSets(z,e[1]),ts=D.timers[k]?.[i]||{};
     let prev=previousSets(k,e[0],history);
@@ -355,10 +385,31 @@ function renderHome(){
   bar.style.width=Math.max(0,Math.min(100,(w-80)/5*100))+"%";
   remaining.textContent=w>=85?"🎯 Цель 85 кг достигнута!":"До цели "+Math.max(0,85-w).toFixed(1)+" кг";
   let cc=completedCount(); count.textContent=cc;
-  let nk=nextWorkoutKey();
-  let btn=document.querySelector(".next-card .primary");
-  if(nk){let p=nk.split("-");homeweek.textContent=p[0];nexttitle.textContent=`Тренировка № ${workoutIndex(nk)+1} · ${actualWeekday(nk)||WEEKDAYS[new Date().getDay()]}`;next.textContent=`Неделя ${p[0]} • программа ${type(+p[0],p[1])} • ${D.activeWorkout===nk?"продолжаем с места остановки":new Date().toLocaleDateString("ru-RU")}`;if(btn)btn.textContent=D.activeWorkout===nk?"Продолжить тренировку →":"Начать тренировку →";}
-
+  const nk=nextWorkoutKey(),today=completedTodayKey(),p=nk.split("-");
+  const btn=document.getElementById("homeWorkoutButton"),following=document.getElementById("followingWorkoutButton"),label=document.getElementById("nextlabel");
+  homeweek.textContent=p[0];
+  label.classList.toggle("done",!!today);
+  following.hidden=!today;
+  if(today){
+    label.textContent="Сегодня • выполнено";
+    nexttitle.textContent=`Тренировка № ${workoutIndex(today)+1} завершена`;
+    next.textContent=`Следующая: № ${workoutIndex(nk)+1} • программа ${type(+p[0],p[1])}${D.activeWorkout===nk?" • в процессе":""}`;
+    btn.textContent="Посмотреть выполненную тренировку →";
+    following.textContent=D.activeWorkout===nk?"Продолжить следующую тренировку":"Открыть следующую тренировку";
+  }else{
+    label.textContent="Следующая тренировка";
+    nexttitle.textContent=`Тренировка № ${workoutIndex(nk)+1} · ${actualWeekday(nk)}`;
+    next.textContent=`Неделя ${p[0]} • программа ${type(+p[0],p[1])} • ${D.activeWorkout===nk?"продолжаем с места остановки":new Date().toLocaleDateString("ru-RU")}`;
+    btn.textContent=D.activeWorkout===nk?"Продолжить тренировку →":"Начать тренировку →";
+  }
+  const missing=missingLatestDateKey(),dateCard=document.getElementById("legacyDateCard"),dateInput=document.getElementById("legacyDate");
+  dateCard.hidden=!missing;
+  if(missing){
+    document.getElementById("legacyDateTitle").textContent=`Дата тренировки № ${workoutIndex(missing)+1}`;
+    dateInput.max=localDate();
+    if(lastMissingDateKey!==missing)dateInput.value="";
+  }
+  lastMissingDateKey=missing;
 }
 function backup(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));a.download="mass85-backup.json";a.click()}
 function importBackup(input){let f=input.files&&input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||typeof x!=="object"||typeof x.logs!=="object")throw new Error("bad");if(!confirm("Заменить текущие данные данными из резервной копии?")){input.value="";return}Object.values(timerIntervals).forEach(clearInterval);timerIntervals={};D={...x,logs:x.logs||{},food:x.food||{},m:Array.isArray(x.m)?x.m:[],timers:x.timers||{},lastWorkout:x.lastWorkout||null,activeWorkout:x.activeWorkout||null,completed:x.completed||{},unlocked:{},workoutDates:x.workoutDates||{}}; if(!x.protectionV2&&!Object.keys(D.completed||{}).length) repairLegacyProgress(); D.protectionV1=true; D.protectionV2=true; if(D.activeWorkout&&!D.completed[D.activeWorkout])localStorage.setItem("mass85-active-workout",D.activeWorkout);else localStorage.removeItem("mass85-active-workout"); save();restoreActiveWorkout();renderHome();openLastWorkout();renderFood();renderHist();Object.keys(D.timers).forEach(k=>Object.keys(D.timers[k]||{}).forEach(i=>{let t=D.timers[k][i];if(t&&(t.t60||t.t120))runExerciseTimers(k,i)}));toast("Данные восстановлены")}catch(e){toast("Не удалось импортировать резервную копию") }input.value=""};r.readAsText(f)}
@@ -392,6 +443,8 @@ function refreshCalendar(){
   syncWorkoutPicker();
   const label=document.getElementById("gymdate"),k=currentKey();
   if(label)label.textContent="Неделя "+week.value+" · "+dateLabel(k);
+  const dateInput=document.getElementById("gymDateInput");
+  if(dateInput)dateInput.max=localDate();
   renderHome();
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushVisibleWorkout();else refreshCalendar();});
