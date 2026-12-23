@@ -1,4 +1,4 @@
-const CACHE = "massa-80-85-v9-2";
+const CACHE = "massa-80-85-v9-3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
