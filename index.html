@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b10"><link rel="manifest" href="manifest.json">
-<title>MASS 80→85 v9.3</title>
+<title>MASS 80→85 v9.4</title>
 <style>
 :root{--bg:#070b10;--panel:#10161e;--panel2:#151d27;--line:#25303d;--text:#f7f9fc;--muted:#8e9aaa;--blue:#0a84ff;--green:#20d46b;--orange:#ff9f0a;--danger:#ff453a}
 *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:linear-gradient(180deg,#090e14 0,#070b10 55%,#090d12 100%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}
@@ -34,7 +34,7 @@ h2{font-size:18px;margin:0 0 12px}select,input{width:100%;padding:12px;border:2p
   <div class="home-kicker">ТВОЙ ПРОГРЕСС</div>
   <div class="goal-row"><div><div class="big" id="cur">80.0 кг</div><div class="muted">текущий вес</div></div><div class="goal-target"><b>85 кг</b><div class="muted">цель</div></div></div>
   <div class="bar"><div class="fill" id="bar"></div></div><p class="white" id="remaining">До цели 5.0 кг</p>
-  <div class="grid3"><div class="stat"><div class="muted">Тренировки</div><div class="big" id="count">0</div><div class="muted">всего пройдено</div></div><div class="stat"><div class="muted">Неделя</div><div class="big" id="homeweek">1</div><div class="muted">по программе</div></div><div class="stat"><div class="muted">Белок</div><div class="big">140–160</div><div class="muted">г/день</div></div></div>
+  <div class="grid3"><div class="stat"><div class="muted">Тренировки</div><div class="big" id="count">0</div><div class="muted">всего пройдено</div></div><div class="stat"><div class="muted">Недели</div><div class="big" id="homeweek">0</div><div class="muted">всего пройдено</div></div><div class="stat"><div class="muted">Белок</div><div class="big">140–160</div><div class="muted">г/день</div></div></div>
 </div>
 <div class="section-title">Сегодня</div>
 <div class="card next-card"><div class="next-label" id="nextlabel">Следующая тренировка</div><div class="next-main" id="nexttitle">Следующая тренировка</div><div class="next-sub" id="next">Готов к следующему шагу.</div><button class="primary wide" id="homeWorkoutButton" onclick="homeWorkoutAction()">Начать тренировку →</button><button class="secondary wide" id="followingWorkoutButton" style="margin-top:8px" hidden onclick="openFollowingWorkout()">Открыть следующую тренировку</button></div>
@@ -209,6 +209,14 @@ function type(w,d){return w%2?(d=="Ср"?"B":"A"):(d=="Ср"?"A":"B")}
 
 
 function completedCount(){return completedKeys().length}
+function completedWeekCount(){
+  // Count only program weeks with all three sessions completed, including older
+  // backups with gaps. Dashboard count is independent of the next week selector.
+  return completedKeys().filter(k=>{
+    const i=workoutIndex(k);
+    return i%3===2&&SLOTS.every(slot=>!!D.completed[k.split("-")[0]+"-"+slot]);
+  }).length;
+}
 function nextWorkoutKey(){let i=0;while(D.completed[workoutKey(i)])i++;return workoutKey(i)}
 function canEditWorkout(k){return k===nextWorkoutKey() || (!!D.completed[k]&&!!D.unlocked[k])}
 function toggleUnlock(k){
@@ -370,7 +378,7 @@ function renderHome(){
   let cc=completedCount(); count.textContent=cc;
   const nk=nextWorkoutKey(),today=completedTodayKey(),p=nk.split("-"),inProgress=workoutHasData(nk);
   const btn=document.getElementById("homeWorkoutButton"),following=document.getElementById("followingWorkoutButton"),label=document.getElementById("nextlabel");
-  homeweek.textContent=p[0];
+  homeweek.textContent=completedWeekCount();
   label.classList.toggle("done",!!today);
   following.hidden=!today;
   if(today){
